@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4f1c">
+<title>Regulagem de Distribuidor a Lanço</title>
+<style>
+:root{
+  --bg:#ffffff; --ink:#000000; --mut:#262626;
+  --br:#0b4f1c; --br2:#0a7d32; --acc:#d84a00;
+  --soft:#f1f5f1; --warnbg:#fff3bf; --warnbd:#8a5d00;
+  --errc:#b00020; --okbg:#dcf5e1; --badbg:#ffe0e0;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.5}
+.top{background:var(--br);color:#fff;padding:10px 16px}
+.top h1{font-size:20px;margin:0;line-height:1.2}
+.top p{margin:2px 0 0;font-size:14px}
+.tabs{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-bottom:3px solid #000;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.tabs button{appearance:none;-webkit-appearance:none;border:0;border-right:1px solid #9a9a9a;background:#fff;color:#000;font-family:inherit;font-weight:800;font-size:14px;line-height:1.15;padding:6px 3px;min-height:62px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs button:last-child{border-right:0}
+.tabs .tn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid currentColor;font-size:13px}
+.tabs button[aria-selected="true"]{background:var(--br);color:#fff}
+main{max-width:880px;margin:0 auto;padding:8px 16px 40px}
+.tab{display:none}
+.tab.on{display:block}
+h2{font-size:23px;margin:26px 0 8px;line-height:1.25}
+h3{font-size:20px;margin:18px 0 6px;line-height:1.3}
+p{margin:8px 0}
+ul,ol{padding-left:26px;margin:8px 0}
+li{margin:6px 0}
+.small{font-size:15px;font-weight:400}
+.box{border:3px solid #000;border-radius:12px;padding:4px 16px 10px;margin:22px 0}
+.box h2{margin-top:12px}
+.box.rule{border-color:var(--acc);background:#fff0e4;border-width:4px}
+.box.warn{border-color:var(--warnbd);background:var(--warnbg);border-width:4px}
+.box.warn ol li{margin:10px 0}
+.hot{background:#ffe066;padding:0 3px}
+.formula{font-weight:900;font-size:26px;text-align:center;border:3px solid #000;border-radius:12px;padding:14px 10px;background:var(--soft);margin:14px 0;letter-spacing:.5px}
+.formula.big{font-size:clamp(20px,6.2vw,46px);border-width:4px;padding:20px 6px;white-space:nowrap;letter-spacing:0}
+.btn{appearance:none;-webkit-appearance:none;border:3px solid #000;background:#fff;color:#000;font-family:inherit;font-weight:800;font-size:19px;min-height:56px;padding:10px 18px;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.btn.pri{background:var(--br);border-color:var(--br);color:#fff}
+.btn.sm{font-size:16px;min-height:48px;padding:6px 12px}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+/* formulário */
+.f{margin:14px 0}
+.f label{display:block;font-weight:800;margin-bottom:4px}
+.f .hint{font-size:15px;color:var(--mut);margin:0 0 4px}
+input[type=text]{width:100%;font-family:inherit;font-size:22px;padding:10px 14px;border:3px solid #222;border-radius:10px;background:#fff;color:#000;min-height:56px}
+input[type=text]:focus{outline:4px solid #ffb300;outline-offset:1px}
+input.bad{border-color:var(--errc);background:#fff4f4}
+.err{color:var(--errc);font-weight:800;font-size:16px;margin-top:4px}
+.err:empty{display:none}
+.errsum{border:3px solid var(--errc);background:var(--badbg);color:#6b0013;font-weight:800;border-radius:10px;padding:10px 14px;margin:12px 0}
+.errsum:empty{display:none}
+.row{display:flex;gap:8px;align-items:stretch}
+.row input{flex:1;min-width:0}
+.row .btn{flex:0 0 auto}
+.unit{flex:0 0 auto;display:flex;align-items:center;padding:0 12px;border:3px solid #000;border-radius:10px;background:#000;color:#ffe066;font-weight:900;font-size:18px;text-transform:uppercase}
+.meters{border:4px solid #000;background:#ffe066;color:#000;border-radius:12px;padding:12px 14px;margin:14px 0 8px;font-weight:900;font-size:21px;line-height:1.25;text-align:center}
+.meters span{display:block;font-size:16px;font-weight:700;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr;gap:0 16px}
+@media (min-width:700px){.grid2{grid-template-columns:1fr 1fr}}
+/* assistente */
+.wiz-head{background:#fff;padding:10px 0 8px;border-bottom:2px solid #000}
+.wiz-title{font-weight:900;font-size:19px;line-height:1.25;margin:0 0 8px}
+.wiz-title span{display:block;font-size:14px;font-weight:700;color:var(--mut)}
+.dots{display:flex;justify-content:space-between;gap:4px;position:relative}
+.dots::before{content:"";position:absolute;left:16px;right:16px;top:50%;height:3px;background:#000;z-index:0}
+.dot{position:relative;z-index:1;appearance:none;-webkit-appearance:none;width:40px;height:40px;border-radius:50%;border:3px solid #000;background:#fff;color:#000;font-family:inherit;font-weight:900;font-size:17px;cursor:pointer;padding:0}
+.dot.done{background:var(--br2);border-color:var(--br2);color:#fff}
+.dot.cur{background:var(--acc);border-color:var(--acc);color:#fff;transform:scale(1.12)}
+.step{display:none}
+.step.on{display:block}
+.wiz-nav{position:sticky;bottom:0;z-index:20;background:#fff;border-top:3px solid #000;display:flex;gap:10px;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:26px}
+.wiz-nav .btn{flex:1}
+body.kbd .wiz-nav{position:static}
+.fixed-warn{border:4px solid var(--acc);background:#fff0e4;border-radius:12px;padding:12px 14px;font-weight:900;font-size:19px;margin:14px 0}
+/* resultados */
+.res{border:3px solid #000;border-radius:12px;padding:10px 14px;background:var(--soft);margin:14px 0}
+.res:empty{display:none}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #b9c4b9;flex-wrap:wrap}
+.kv:last-child{border-bottom:0}
+.kv .k{font-weight:700}
+.kv .v{font-weight:900;text-align:right;margin-left:auto}
+.calcline{font-size:15px;color:var(--mut);width:100%}
+.hero{font-size:clamp(30px,9vw,46px);font-weight:900;text-align:center;line-height:1.15;margin:6px 0}
+.hero small{display:block;font-size:16px;font-weight:700;color:var(--mut)}
+.st{padding:12px 14px;border-radius:10px;font-weight:900;font-size:20px;border:3px solid #000;margin:10px 0;line-height:1.3}
+.st.ok{background:var(--okbg);border-color:var(--br2);color:#053d17}
+.st.bad{background:var(--badbg);border-color:var(--errc);color:#5c0010}
+.st.na{background:#ececec;border-color:#555}
+.note{border-left:6px solid var(--warnbd);background:var(--warnbg);padding:8px 12px;margin:10px 0;font-weight:700;font-size:16px;border-radius:0 8px 8px 0}
+/* ilustrações */
+.svgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:3px solid #000;border-radius:10px;background:#fff;margin:6px 0 4px}
+.svgwrap svg{display:block}
+.svgcap{font-weight:900;margin:16px 0 0;font-size:17px}
+.svghint{font-size:14px;color:var(--mut);margin:0 0 6px}
+.ph{border:3px dashed #777;border-radius:10px;padding:18px;text-align:center;color:#444;font-weight:700;margin:8px 0}
+.tsvg text{text-anchor:middle;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:#000}
+.tsvg .lt{font-size:13px;font-weight:700}
+.tsvg .num{font-size:14px;font-weight:900}
+.tsvg .num.cur{fill:var(--acc);font-size:16px}
+.tsvg .num.off{fill:#8a8a8a}
+.tsvg .gl{font-size:12px;font-weight:700;fill:#333}
+.tsvg .ms{font-size:13px;font-weight:900;fill:#05631f}
+.tsvg .ms.off{fill:#8a8a8a;font-weight:700}
+.tsvg .zone{font-size:14px;font-weight:900}
+.tsvg .trat{font-size:12px;font-weight:700;fill:#333}
+.tsvg .ext{stroke:#666;stroke-width:1;stroke-dasharray:3 3}
+.tsvg .arr line{stroke:#000;stroke-width:1.6}
+.tsvg .arr polygon{fill:#000}
+.tsvg .dim{stroke:#333;stroke-width:1.3;fill:none}
+.tsvg .brk path{stroke:#000;stroke-width:2;fill:none}
+.tsvg .brk text{font-size:14px;font-weight:900}
+.tsvg .brk.e path{stroke:var(--br2);stroke-width:3}
+.tsvg .brk.e text{fill:#05631f;font-size:15px}
+.tsvg .bar{fill:#1a1a1a}
+.tsvg .bar.done{fill:#1946b8}
+.tsvg .bar.pend{fill:#7a7a7a}
+.tsvg .bar.cur{fill:var(--acc)}
+.tsvg .bar.eff{fill:#0a8a34}
+.tsvg .bar.off{fill:#d2d2d2}
+.tsvg .strike{stroke:#b00020;stroke-width:2.4}
+.tsvg .hl{fill:#ffe066}
+.tsvg .hit{fill:transparent;cursor:pointer}
+/* entrada de massas */
+.mpanel{border:4px solid var(--acc);border-radius:12px;padding:10px 12px 12px;background:#fff6ee;margin:14px 0}
+.mpanel label{display:block;font-size:21px;font-weight:900}
+.mpanel .cnt{font-size:15px;font-weight:700;color:var(--mut)}
+.mpanel.flash{animation:fl .35s ease}
+@keyframes fl{from{background:#ffd9a8}to{background:#fff6ee}}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px;margin:8px 0}
+.hist button{appearance:none;-webkit-appearance:none;font-family:inherit;font-size:16px;text-align:left;border:2px solid #000;border-radius:8px;padding:7px 9px;background:#fff;color:#000;cursor:pointer;min-height:46px;line-height:1.2}
+.hist button b{display:inline-block;min-width:26px}
+.hist button.c{background:#e6efff}
+.hist button.pend{border-style:dashed;color:#666}
+.hist button.ed{background:#ffe066;border-color:var(--acc);border-width:3px}
+.hist button.eff{border-color:var(--br2);border-width:3px}
+.hist button.off{color:#777;text-decoration:line-through}
+/* tentativas */
+.tent{border:3px solid #000;border-left-width:10px;border-radius:10px;padding:8px 12px;margin:8px 0;background:#fff}
+.tent.ok{border-color:var(--br2)}
+.tent.bad{border-color:var(--errc)}
+.tent .t1{font-weight:900}
+.tent .t2{font-size:16px}
+.seg{display:flex;border:3px solid #000;border-radius:12px;overflow:hidden;margin-top:8px}
+.seg button{flex:1;appearance:none;-webkit-appearance:none;border:0;background:#fff;color:#000;font-family:inherit;font-weight:900;font-size:20px;min-height:54px;cursor:pointer}
+.seg button+button{border-left:3px solid #000}
+.seg button[aria-pressed="true"]{background:var(--br);color:#fff}
+/* resumo */
+.sum{border:4px solid #000;border-radius:14px;padding:6px 16px 14px;background:#fff}
+.sum h3{border-bottom:3px solid #000;padding-bottom:4px;margin-top:18px}
+.footer{font-size:14px;color:var(--mut);text-align:center;margin:30px 0 0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:12pt}
+  .top,.tabs,.wiz-head,.wiz-nav,.no-print,.footer{display:none!important}
+  main{padding:0;max-width:none}
+  .sum{border:2px solid #000}
+  .svgwrap{overflow:visible;border:1px solid #000}
+  .svgwrap svg{width:100%!important;height:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Regulagem de Distribuidor a Lanço</h1>
+  <p>Adubo · sementes pequenas · calcário</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Seções">
+  <button role="tab" data-tab="t1" aria-selected="false"><span class="tn">1</span>O Distribuidor</button>
+  <button role="tab" data-tab="t2" aria-selected="false"><span class="tn">2</span>A Fórmula</button>
+  <button role="tab" data-tab="t3" aria-selected="false"><span class="tn">3</span>Metodologia de Campo</button>
+  <button role="tab" data-tab="t4" aria-selected="false"><span class="tn">4</span>Calculadora</button>
+</nav>
+
+<main>
+<!-- ===================== ABA 1 ===================== -->
+<section id="t1" class="tab" role="tabpanel">
+  <h2>O distribuidor</h2>
+  <p>O distribuidor a lanço pode servir para semeadura de pequenas sementes, como braquiária, e para correção de solo, como aplicação de fertilizantes ou calcário.</p>
+  <p>O distribuidor pode ser simples ou duplo; no entanto, a regulagem é a mesma. No duplo, os dois lados devem estar regulados iguais.</p>
+
+  <h2>Regulagem de dosagem</h2>
+  <p>A dosagem é por gravidade: o que dirá se vai cair mais ou menos partículas é a abertura da boca.</p>
+  <p>A regulagem é feita por travas que limitam a abertura.</p>
+  <p>Além disso, pode haver outros ajustes finos para diminuir ou aumentar o tanto que irá cair.</p>
+
+  <h2>Regulagens de faixa</h2>
+  <ul>
+    <li><b>Prato (mecanismo de distribuição):</b> regulagens no prato, como o tamanho dos lançadores, podem ser utilizadas para aumentar a faixa de aplicação.</li>
+    <li><b>Altura do Sistema Hidráulico de 3 Pontos (SH3P):</b> quanto mais alto, mais longe as partículas serão lançadas.</li>
+    <li><b>Velocidade do trator:</b> faz com que o prato gire mais rápido e impulsione mais longe as partículas.</li>
+  </ul>
+
+  <div class="box rule">
+    <h2>⚠️ Regra fundamental</h2>
+    <p><b>A regulagem é feita sempre com todos os parâmetros constantes: rotação, velocidade, altura do SH3P, prato etc.</b></p>
+    <p><b class="hot">Mudando algum desses parâmetros, muda a regulagem.</b></p>
+  </div>
+
+  <h2>Coeficiente de simetria (CS)</h2>
+  <div class="formula">CS = massa no LD / massa no LE</div>
+  <ul>
+    <li><b>LD (lado direito):</b> todas as bandejas do lado direito (13 a 22), desconsiderando as centrais.</li>
+    <li><b>LE (lado esquerdo):</b> todas as bandejas do lado esquerdo (1 a 10), desconsiderando as centrais.</li>
+    <li>O CS usa a <b>massa que cai</b> em cada lado: soma de <b>todas</b> as bandejas do LD e de <b>todas</b> as do LE (efetivas ou não), <b>descartando as bandejas centrais</b>. Não usa o comprimento.</li>
+    <li>O CS deve estar entre 0,9 e 1,1.</li>
+    <li>CS &gt; 1: assimétrico para o lado do numerador (direito). CS &lt; 1: assimétrico para o lado esquerdo.</li>
+    <li>Fora da faixa ideal: regular o mecanismo distribuidor.</li>
+  </ul>
+</section>
+
+<!-- ===================== ABA 2 ===================== -->
+<section id="t2" class="tab" role="tabpanel">
+  <h2>A fórmula</h2>
+  <div class="formula big">Q = (E × V × A) / 600</div>
+  <p>A fórmula calcula a vazão (kg/min) necessária para a dose ser atendida conforme os parâmetros medidos.</p>
+  <p><b>Q — Vazão (kg/min):</b> o quanto DEVE cair de partículas em 1 minuto.</p>
+
+  <h3>Parâmetros MENSURADOS em campo:</h3>
+  <ul>
+    <li><b>E — Espaçamento horizontal efetivo (m):</b> faixa horizontal em que o distribuidor consegue lançar partículas com relevância, perpendicular ao movimento do trator.</li>
+    <li><b>V — Velocidade de operação (km/h):</b> velocidade que será utilizada durante TODA a operação de aplicação, na mesma rotação.</li>
+  </ul>
+
+  <h3>Dosagem calculada previamente:</h3>
+  <ul>
+    <li><b>A — Aplicação (kg/ha):</b> o quanto deve ser aplicado em um hectare, obtido por análise química laboratorial do solo.</li>
+  </ul>
+
+  <p><b>O 600:</b> constante que faz com que a vazão saia em kg/min quando todos os dados são usados nas unidades citadas acima.</p>
+
+  <div class="box warn">
+    <h2>⚠️ Atenção</h2>
+    <ol>
+      <li><b>Unidades obrigatórias:</b> E em metros, V em km/h, A em kg/ha. Fora delas, o 600 não vale. Dose em t/ha deve ser convertida (× 1000).</li>
+      <li>A dose A não é calculada pelo aplicativo: ela vem da análise de solo e da recomendação.</li>
+      <li>V deve ser a mesma durante toda a aplicação, na mesma rotação. Andando mais rápido, aplica-se menos por hectare; mais devagar, mais. Esse é o efeito da dosagem por gravidade.</li>
+      <li>E é a faixa EFETIVA, não o alcance total: as bandejas abaixo do X crítico são desconsideradas.</li>
+      <li>Q é o quanto DEVE cair, não o que está caindo: só é confirmada na coleta estática, regulando a comporta até atingir.</li>
+      <li>O resultado só vale para os parâmetros usados durante a regulagem (rotação, velocidade, altura do SH3P, prato).</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== ABA 3 ===================== -->
+<section id="t3" class="tab" role="tabpanel">
+  <h2>Metodologia de campo</h2>
+  <p>Primeiro, mensuram-se os parâmetros Velocidade (V) e Espaçamento/faixa efetiva (E). A dosagem de aplicação por hectare (A) já foi definida mediante análise química laboratorial do solo.</p>
+
+  <h2>Passo 1 — Medir a velocidade do trator</h2>
+  <ol>
+    <li>Medir uma distância conhecida (recomendável 50 m, podendo ser menor).</li>
+    <li>Marcar o tempo de deslocamento <b>NA VELOCIDADE E ROTAÇÃO DE OPERAÇÃO.</b></li>
+    <li>Usar o distribuidor como referência de marcação do tempo.</li>
+    <li>V (m/s) = distância / tempo; multiplicar por 3,6 para transformar m/s em km/h.</li>
+  </ol>
+
+  <h2>Passo 2 — Medir a faixa efetiva</h2>
+  <p>Faixa efetiva é o quanto devemos considerar na fórmula como espaçamento: o quanto o distribuidor cobre de distância horizontal, perpendicular ao movimento do trator.</p>
+  <h3>Material:</h3>
+  <ul>
+    <li>22 bandejas de dimensões iguais e conhecidas;</li>
+    <li>22 panos para forrar as bandejas (amortecem o impacto das partículas, para não escaparem da bandeja);</li>
+    <li>balança de campo de precisão.</li>
+  </ul>
+  <h3>Método:</h3>
+  <ol>
+    <li>Posicionar duas bandejas centrais lado a lado, JUNTAS; por cima delas passará o trator. <b class="hot">ATENÇÃO À BITOLA DIANTEIRA, PARA NÃO PASSAR OS RODADOS EM CIMA.</b></li>
+    <li>Espaçar um vão (entre bordas; recomendável 1 m, podendo ser outro) para cada lado e posicionar as primeiras laterais. Com esse mesmo vão, posicionar as 18 seguintes, 9 para cada lado. Ficarão 2 centrais, 10 à esquerda e 10 à direita.</li>
+    <li>Forrar as bandejas com os panos para amortecer a queda.</li>
+    <li>Passar com o trator na velocidade e rotação de operação.</li>
+    <li>Recolher as bandejas <b>ENUMERADAS</b> e <b>EM ORDEM</b>, contando da esquerda para a direita: 1, 2, 3 … 22.</li>
+    <li>Pesar o conteúdo de cada bandeja: 1 a 10 (esquerda), 11 e 12 (centro), 13 a 22 (direita).</li>
+    <li>Calcular:
+      <ul>
+        <li><b>X médio:</b> média da massa que caiu nas duas centrais.</li>
+        <li><b>X crítico:</b> X médio dividido por dois.</li>
+      </ul>
+    </li>
+    <li>A faixa efetiva é considerada até a última bandeja acima do X crítico. É natural cair mais nas mais próximas do centro e menos nas mais extremas. Desconsiderar as bandejas com massa menor que o X crítico.</li>
+    <li>Contar a faixa: comprimento das bandejas centrais + vão + comprimento da primeira lateral + vão … somando até o comprimento da última efetiva, de um lado até o outro. Esse comprimento é o E da fórmula.</li>
+  </ol>
+
+  <h2>Passo 3 — Aferição da vazão (coleta estática)</h2>
+  <ol>
+    <li>Com o trator <b>PARADO</b>, acionar a TDP na <b>ROTAÇÃO DE OPERAÇÃO</b>, com o distribuidor coberto por uma lona para recolher todas as partículas.</li>
+    <li>Deixar por 1 minuto, ou menos, fazendo a proporção da vazão. Exemplo: em 30 segundos deve cair a metade do que deveria cair em 1 minuto.</li>
+    <li>Pesar o que foi coletado na lona.</li>
+    <li>Regular a comporta por tentativa e erro: se caiu acima do esperado, fechar um pouco; se caiu abaixo, abrir um pouco. Repetir até atingir.</li>
+  </ol>
+
+  <h2>Observações <span class="small">(a considerar conforme as condições do campo no momento da regulagem)</span></h2>
+  <ul>
+    <li>Repetir a medição da velocidade e usar a média, no próprio terreno da aplicação.</li>
+    <li>Evitar vento no teste das bandejas; se possível, repetir a passada e usar a média das massas.</li>
+  </ul>
+  <div class="btnrow"><button class="btn pri" data-tab="t4">Abrir a Calculadora →</button></div>
+</section>
+
+<!-- ===================== ABA 4 ===================== -->
+<section id="t4" class="tab" role="tabpanel">
+  <div class="wiz-head">
+    <p class="wiz-title" id="wizTitle"></p>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <!-- Etapa 1 -->
+  <div class="step" data-step="1">
+    <h2>Etapa 1 — Condições da regulagem</h2>
+    <p class="hint">Campos opcionais, para registro.</p>
+    <div class="grid2">
+      <div class="f"><label for="c_trator">Trator</label><input type="text" id="c_trator" data-k="cond.trator" autocomplete="off" enterkeyhint="next"></div>
+      <div class="f"><label for="c_distribuidor">Distribuidor</label><input type="text" id="c_distribuidor" data-k="cond.distribuidor" autocomplete="off" enterkeyhint="next"></div>
+      <div class="f"><label for="c_produto">Produto</label><input type="text" id="c_produto" data-k="cond.produto" autocomplete="off" enterkeyhint="next"></div>
+      <div class="f"><label for="c_rotacao">Rotação / TDP</label><input type="text" id="c_rotacao" data-k="cond.rotacao" autocomplete="off" enterkeyhint="next"></div>
+      <div class="f"><label for="c_marcha">Marcha</label><input type="text" id="c_marcha" data-k="cond.marcha" autocomplete="off" enterkeyhint="next"></div>
+      <div class="f"><label for="c_altura">Altura do SH3P</label><input type="text" id="c_altura" data-k="cond.altura" autocomplete="off" enterkeyhint="next"></div>
+      <div class="f"><label for="c_prato">Configuração do prato</label><input type="text" id="c_prato" data-k="cond.prato" autocomplete="off" enterkeyhint="done"></div>
+    </div>
+    <div class="fixed-warn">⚠️ Esta regulagem é válida somente para estes parâmetros. Mudou algum, regule novamente.</div>
+  </div>
+
+  <!-- Etapa 2 -->
+  <div class="step" data-step="2">
+    <h2>Etapa 2 — Velocidade</h2>
+    <div class="errsum" id="es2"></div>
+    <div class="f"><label for="dist">Distância</label><p class="hint">Recomendado: 50 m.</p><div class="row"><input type="text" id="dist" data-k="dist" inputmode="decimal" autocomplete="off" enterkeyhint="next"><span class="unit">metros</span></div><div class="err"></div></div>
+    <div id="tempos"></div>
+    <div class="btnrow"><button class="btn" id="addT">+ Adicionar repetição</button></div>
+    <div class="res" id="velRes"></div>
+  </div>
+
+  <!-- Etapa 3 -->
+  <div class="step" data-step="3">
+    <h2>Etapa 3 — Bandejas e faixa efetiva</h2>
+    <div class="errsum" id="es3"></div>
+    <div class="meters">📏 TODOS OS COMPRIMENTOS SÃO <u>EM METROS</u><span>Ex.: 50 cm = 0,5 · 35 cm = 0,35</span></div>
+    <p class="hint">Medir cada bandeja no sentido transversal ao deslocamento do trator. Por causa da bitola, as centrais podem ficar “de comprido” e as laterais “de lado”: por isso há um L para cada. Se todas estiverem na mesma posição, use o mesmo valor nos dois.</p>
+    <div class="f">
+      <label for="Lc">L central — bandejas 11 e 12</label>
+      <div class="row"><input type="text" id="Lc" data-k="Lc" inputmode="decimal" autocomplete="off" enterkeyhint="next"><span class="unit">metros</span></div><div class="err"></div>
+    </div>
+    <div class="f">
+      <label for="Ll">L lateral — bandejas 1 a 10 e 13 a 22</label>
+      <div class="row"><input type="text" id="Ll" data-k="Ll" inputmode="decimal" autocomplete="off" enterkeyhint="next"><span class="unit">metros</span></div><div class="err"></div>
+    </div>
+    <div class="f">
+      <label for="G">Vão entre bandejas (entre bordas)</label>
+      <p class="hint">Recomendado: 1 m. Mesmo vão entre a central e a primeira lateral e entre todas as laterais.</p>
+      <div class="row"><input type="text" id="G" data-k="G" inputmode="decimal" autocomplete="off" enterkeyhint="done"><span class="unit">metros</span></div><div class="err"></div>
+    </div>
+    <div class="note" id="lenWarn" hidden></div>
+
+    <p class="svgcap">Ilustração 1 — Posição das bandejas</p>
+    <p class="svghint">Em escala horizontal. Arraste para os lados para ver tudo. Toque numa bandeja para corrigir sua massa.</p>
+    <div id="svg1box"></div>
+
+    <div id="svg2sec" hidden>
+      <p class="svgcap">Ilustração 2 — Resultado (efetivas × desconsideradas)</p>
+      <p class="svghint">Verde = efetiva (massa ≥ X crítico, ou com o mesmo 1º dígito significativo dele). Cinza riscada = desconsiderada. Abaixo de cada bandeja, a massa (kg).</p>
+      <div id="svg2box"></div>
+    </div>
+
+    <div class="mpanel" id="mpanel" hidden>
+      <label for="massInput" id="mLabel">Massa da bandeja 1 (kg)</label>
+      <p class="cnt" id="mCnt"></p>
+      <div class="row">
+        <input type="text" id="massInput" inputmode="decimal" autocomplete="off" enterkeyhint="go">
+        <button class="btn pri" id="mOk">Confirmar</button>
+      </div>
+      <div class="err" id="mErr"></div>
+      <div class="btnrow" id="mCancelRow" hidden><button class="btn sm" id="mCancel">Cancelar correção</button></div>
+    </div>
+
+    <div class="res" id="trayRes"></div>
+
+    <div id="histSec" hidden>
+      <h3>Histórico das massas (toque para corrigir)</h3>
+      <div class="hist" id="hist"></div>
+      <div class="btnrow"><button class="btn sm" id="clrM">Apagar todas as massas</button></div>
+    </div>
+  </div>
+
+  <!-- Etapa 4 -->
+  <div class="step" data-step="4">
+    <h2>Etapa 4 — Dose</h2>
+    <div class="errsum" id="es4"></div>
+    <div class="f">
+      <label for="A">A — Aplicação (dose)</label>
+      <p class="hint">Vem da análise de solo e da recomendação.</p>
+      <input type="text" id="A" data-k="A" inputmode="decimal" autocomplete="off" enterkeyhint="done"><div class="err"></div>
+      <div class="seg" role="group" aria-label="Unidade da dose">
+        <button data-unid="kg" aria-pressed="true">kg/ha</button>
+        <button data-unid="t" aria-pressed="false">t/ha</button>
+      </div>
+    </div>
+    <div class="res" id="doseRes"></div>
+  </div>
+
+  <!-- Etapa 5 -->
+  <div class="step" data-step="5">
+    <h2>Etapa 5 — Vazão</h2>
+    <div class="formula">Q = E × V × A / 600</div>
+    <div class="res" id="qRes"></div>
+  </div>
+
+  <!-- Etapa 6 -->
+  <div class="step" data-step="6">
+    <h2>Etapa 6 — Coleta estática (aferição)</h2>
+    <div class="errsum" id="es6"></div>
+    <div id="qMini" class="note"></div>
+    <div class="grid2">
+      <div class="f"><label for="tcol">Tempo de coleta t (s)</label><p class="hint">Máximo 60 s.</p><input type="text" id="tcol" data-k="t" inputmode="decimal" autocomplete="off" enterkeyhint="next"><div class="err"></div></div>
+      <div class="f"><label for="tol">Tolerância (± %)</label><p class="hint">Padrão ±5%.</p><input type="text" id="tol" data-k="tol" inputmode="decimal" autocomplete="off" enterkeyhint="next"><div class="err"></div></div>
+    </div>
+    <div class="res" id="metaRes"></div>
+    <div class="f"><label for="reg">Regulagem posta na comporta</label><p class="hint">Opcional. Como aparece no distribuidor (ex.: número da trava/posição), só para registro.</p><input type="text" id="reg" data-k="reg" autocomplete="off" enterkeyhint="next"></div>
+    <div class="f"><label for="col">Massa coletada na lona (kg)</label><input type="text" id="col" data-k="col" inputmode="decimal" autocomplete="off" enterkeyhint="go"><div class="err"></div></div>
+    <div class="btnrow"><button class="btn pri" id="regT" style="flex:1">Registrar tentativa</button></div>
+    <div id="lastT"></div>
+    <div id="tentSec" hidden>
+      <h3>Tentativas registradas</h3>
+      <div id="tentList"></div>
+      <div class="btnrow"><button class="btn sm" id="clrT">Apagar tentativas</button></div>
+    </div>
+  </div>
+
+  <!-- Etapa 7 -->
+  <div class="step" data-step="7">
+    <h2 class="no-print">Etapa 7 — Resumo final</h2>
+    <div class="sum" id="sum"></div>
+    <div class="btnrow no-print">
+      <button class="btn pri" id="printBtn" style="flex:1">🖨️ Imprimir</button>
+      <button class="btn" id="resetBtn" style="flex:1">Nova regulagem</button>
+    </div>
+  </div>
+
+  <div class="wiz-nav">
+    <button class="btn" data-go="prev" id="bPrev">◀ Voltar</button>
+    <button class="btn pri" data-go="next" id="bNext">Avançar ▶</button>
+  </div>
+</section>
+
+<p class="footer">Funciona sem internet. Os dados ficam salvos somente neste aparelho.</p>
+</main>
+
+<script>
+(function(){
+'use strict';
+var KEY = 'regulagemLanco.v1';
+var STEP_TITLES = ['Condições da regulagem','Velocidade','Bandejas e faixa efetiva','Dose','Vazão','Coleta estática (aferição)','Resumo final'];
+var COND_LABELS = {trator:'Trator',distribuidor:'Distribuidor',produto:'Produto',rotacao:'Rotação / TDP',marcha:'Marcha',altura:'Altura do SH3P',prato:'Configuração do prato'};
+
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+
+/* ---------- números ---------- */
+function num(v){
+  if(v===null||v===undefined) return NaN;
+  var s = String(v).replace(/\s+/g,'');
+  if(!s || !/\d/.test(s) || !/^\d*[.,]?\d*$/.test(s)) return NaN;
+  return parseFloat(s.replace(',','.'));
+}
+function fmt(n,min,max){
+  if(n===null||n===undefined||!isFinite(n)) return '—';
+  if(max===undefined) max=min;
+  var neg = n<0;
+  var p = (Math.abs(n)+1e-10).toFixed(max).split('.');
+  var i = p[0], d = (p[1]||'').replace(/0+$/,'');
+  while(d.length<min) d+='0';
+  var zero = /^0+$/.test(i) && /^0*$/.test(d);
+  i = i.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  return (neg&&!zero?'−':'')+i+(d?','+d:'');
+}
+function fmtS(n,min,max){ var s=fmt(n,min,max); if(n>0 && !/^0(,0*)?$/.test(s)) s='+'+s; return s; }
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function avg(a){var t=0;for(var i=0;i<a.length;i++)t+=a[i];return t/a.length;}
+function ranges(a){
+  if(!a.length) return 'nenhuma';
+  var out=[], st=a[0], pv=a[0];
+  for(var k=1;k<=a.length;k++){
+    var c=a[k];
+    if(c===pv+1){pv=c;continue;}
+    out.push(st===pv?String(st):(pv===st+1?st+', '+pv:st+' a '+pv));
+    st=pv=c;
+  }
+  return out.join(', ');
+}
+
+/* ---------- estado ---------- */
+function defState(){
+  return {tab:'t1',step:1,
+    cond:{trator:'',distribuidor:'',produto:'',rotacao:'',marcha:'',altura:'',prato:''},
+    dist:'50',tempos:[''],Lc:'',Ll:'',G:'1',massas:emptyMasses(),editing:null,
+    A:'',unid:'kg',t:'60',col:'',tol:'5',reg:'',tent:[]};
+}
+function emptyMasses(){var a=[];for(var i=0;i<22;i++)a.push('');return a;}
+function load(){
+  var d=defState();
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var o=JSON.parse(raw);
+      for(var k in d){ if(Object.prototype.hasOwnProperty.call(o,k)) d[k]=o[k]; }
+      d.cond=Object.assign(defState().cond,o.cond||{});
+      if(o.L && !o.Lc && !o.Ll){ d.Lc=o.L; d.Ll=o.L; } // dados da versão anterior (L único)
+      if(!Array.isArray(d.massas)||d.massas.length!==22) d.massas=emptyMasses();
+      if(!Array.isArray(d.tempos)||!d.tempos.length) d.tempos=[''];
+      if(!Array.isArray(d.tent)) d.tent=[];
+      if(!(d.step>=1&&d.step<=7)) d.step=1;
+      if(['t1','t2','t3','t4'].indexOf(d.tab)<0) d.tab='t1';
+    }
+  }catch(e){}
+  return d;
+}
+var S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function getK(path){var p=path.split('.'),o=S;for(var i=0;i<p.length;i++)o=o[p[i]];return o;}
+function setK(path,v){var p=path.split('.'),o=S;for(var i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=v;}
+
+/* ---------- regras de validação ---------- */
+var RULES = {
+  dist:{t:'pos',m:'Informe a distância em metros: número maior que zero (ex.: 50).'},
+  tempo:{t:'pos',m:'Informe o tempo em segundos: número maior que zero (ex.: 25).'},
+  Lc:{t:'pos',m:'Informe o L das centrais EM METROS: número maior que zero (ex.: 50 cm = 0,5).'},
+  Ll:{t:'pos',m:'Informe o L das laterais EM METROS: número maior que zero (ex.: 35 cm = 0,35).'},
+  G:{t:'pos',m:'Informe o vão EM METROS: número maior que zero (recomendado: 1).'},
+  massa:{t:'nn',m:'Informe a massa em kg: número maior ou igual a zero (ex.: 0,036).'},
+  A:{t:'pos',m:'Informe a dose: número maior que zero.'},
+  t:{t:'t60',m:'Tempo de coleta: número maior que 0 e no máximo 60 s.'},
+  col:{t:'nn',m:'Informe a massa coletada em kg: número maior ou igual a zero (ex.: 31,5).'},
+  tol:{t:'pos',m:'Tolerância: número maior que zero (ex.: 5).'}
+};
+function checkRule(name,v){
+  var r=RULES[name]; if(!r) return '';
+  var s=String(v==null?'':v).trim();
+  if(!s) return 'Campo obrigatório. '+r.m;
+  var n=num(s);
+  if(isNaN(n)) return 'Valor inválido (use só números, com vírgula ou ponto). '+r.m;
+  if(r.t==='pos' && !(n>0)) return r.m;
+  if(r.t==='nn' && !(n>=0)) return r.m;
+  if(r.t==='t60' && !(n>0 && n<=60)) return r.m;
+  return '';
+}
+function ruleOf(el){
+  if(el.id==='massInput') return 'massa';
+  if(el.hasAttribute('data-ti')) return 'tempo';
+  var k=el.getAttribute('data-k');
+  return (k && RULES[k]) ? k : null;
+}
+function showErr(el,msg){
+  el.classList.toggle('bad',!!msg);
+  if(msg) el.setAttribute('aria-invalid','true'); else el.removeAttribute('aria-invalid');
+  var box = el.id==='massInput' ? $('#mErr') : (el.closest('.f') && el.closest('.f').querySelector('.err'));
+  if(box) box.textContent=msg||'';
+}
+
+/* ---------- cálculos ---------- */
+function curIdx(){
+  if(S.editing!==null && S.editing>=0 && S.editing<22) return S.editing;
+  for(var i=0;i<22;i++){ if(checkRule('massa',S.massas[i])) return i; }
+  return -1;
+}
+function calc(){
+  var r={};
+  r.dist=num(S.dist); r.tempos=S.tempos.map(num);
+  r.velOk = r.dist>0 && r.tempos.length>0 && r.tempos.every(function(t){return t>0;});
+  if(r.velOk){ r.tm=avg(r.tempos); r.vms=r.dist/r.tm; r.vkmh=r.vms*3.6; }
+
+  r.Lc=num(S.Lc); r.Ll=num(S.Ll); r.G=num(S.G);
+  r.Lok=r.Lc>0 && r.Ll>0 && r.G>0;
+  r.ms=S.massas.map(function(v){return checkRule('massa',v)?NaN:num(v);});
+  r.filled=r.ms.map(function(m){return !isNaN(m);});
+  r.allMass=r.filled.every(Boolean);
+  if(r.Lok && r.allMass){
+    var ms=r.ms, Lc=r.Lc, Ll=r.Ll, G=r.G;
+    r.xm=(ms[10]+ms[11])/2; r.xc=r.xm/2;
+    if(r.xm>0){
+      var eps=1e-9*Math.max(1,r.xc);
+      // Regra: conta como efetiva a bandeja cujo 1º dígito significativo bate com o do X crítico,
+      // mesmo que a massa seja menor. Ex.: X crítico 0,0315 → limite 0,03 (vale de 0,030 em diante).
+      var p=Math.floor(Math.log10(r.xc)), u=Math.pow(10,p);
+      if(r.xc/u>=10-1e-9){ p++; u=Math.pow(10,p); } else if(r.xc/u<1-1e-9){ p--; u=Math.pow(10,p); }
+      r.thr=Math.floor(r.xc/u+1e-9)*u; r.thrDec=Math.max(0,-p);
+      r.eff=ms.map(function(m){return m>=r.thr-eps;});
+      r.byRule=[]; for(var j=0;j<22;j++) if(r.eff[j] && ms[j]<r.xc-eps) r.byRule.push(j+1);
+      r.effL=[]; r.effR=[];
+      for(var i=1;i<=10;i++) if(r.eff[i-1]) r.effL.push(i);
+      for(i=13;i<=22;i++) if(r.eff[i-1]) r.effR.push(i);
+      r.nE=r.effL.length; r.nD=r.effR.length;
+      r.E=2*Lc+(r.nE+r.nD)*(G+Ll);
+      // LE/LD: do encontro das centrais (junção 11|12) até a borda externa da última efetiva de cada lado
+      r.LE=Lc+r.nE*(G+Ll);
+      r.LD=Lc+r.nD*(G+Ll);
+      // CS = massa que cai no LD / massa que cai no LE
+      // (TODAS as bandejas de cada lado: 1 a 10 e 13 a 22; as centrais 11 e 12 são desconsideradas)
+      r.mLE=0; for(i=1;i<=10;i++) r.mLE+=ms[i-1];
+      r.mLD=0; for(i=13;i<=22;i++) r.mLD+=ms[i-1];
+      r.cs=r.mLE>0 ? r.mLD/r.mLE : null;
+      if(r.cs===null){ r.csSt='na'; r.csTxt='CS não calculável (massa no LE = 0)'; }
+      else if(r.cs>=0.9-1e-9 && r.cs<=1.1+1e-9){ r.csSt='ok'; r.csTxt='Simétrico ✅'; }
+      else if(r.cs>1.1){ r.csSt='bad'; r.csTxt='⚠️ Assimétrico para a DIREITA — regular mecanismo distribuidor'; }
+      else { r.csSt='bad'; r.csTxt='⚠️ Assimétrico para a ESQUERDA — regular mecanismo distribuidor'; }
+      // continuidade a partir do centro
+      var okL=true, okR=true;
+      for(i=0;i<r.nE;i++) if(r.effL[r.nE-1-i]!==10-i) okL=false;
+      for(i=0;i<r.nD;i++) if(r.effR[i]!==13+i) okR=false;
+      r.gapL=!okL; r.gapR=!okR;
+      r.centerLow=!r.eff[10]||!r.eff[11];
+      r.faixaOk=true;
+    }
+  }
+  var a=num(S.A); r.Ain=a; r.Aok=a>0; r.Akg=S.unid==='t'?a*1000:a;
+  if(r.velOk && r.faixaOk && r.Aok) r.Q=r.E*r.vkmh*r.Akg/600;
+  r.t=num(S.t); r.tOk=!checkRule('t',S.t);
+  r.tol=num(S.tol); r.tolOk=!checkRule('tol',S.tol);
+  if(r.Q!==undefined && r.tOk) r.meta=r.Q*r.t/60;
+  return r;
+}
+
+/* ---------- ilustração SVG ---------- */
+function svgTrays(o){
+  // Lc = bandejas centrais (11 e 12); Ll = laterais; G = vão entre bordas
+  var Lc=o.Lc, Ll=o.Ll, G=o.G, total=2*Lc+20*Ll+20*G, M=40;
+  var s=Math.max(44,22/Math.min(Lc,Ll),34/G,60/(Ll+G));
+  s=Math.min(s,160);
+  if(o.width>0) s=Math.max(s,(o.width-2*M)/total);
+  var W=Math.ceil(total*s+2*M);
+  var lf=[0],lw=[0],x=0,i;
+  for(i=1;i<=22;i++){ lw[i]=(i===11||i===12)?Lc:Ll; lf[i]=x; x+=lw[i]; if(i!==11&&i!==22) x+=G; }
+  function rt(k){ return lf[k]+lw[k]; }
+  function X(m){ return Math.round((M+m*s)*10)/10; }
+  var res=o.mode==='res', H=res?334:216, g=[];
+  var barY=84, barH=12;
+  var Gtxt=fmt(G,0,3)+' m';
+
+  if(!res && o.cur>=1 && o.cur<=22){
+    var hx=X(lf[o.cur]);
+    g.push('<rect class="hl" x="'+(hx-9)+'" y="14" width="'+(Math.round(lw[o.cur]*s)+18)+'" height="146" rx="8"/>');
+  }
+  // vãos entre bordas
+  for(i=1;i<=21;i++){
+    if(i===11) continue;
+    var x1=X(rt(i)), x2=X(lf[i+1]), cy=132;
+    g.push('<path class="dim" d="M'+x1+' '+(cy-5)+'V'+(cy+5)+'M'+x1+' '+cy+'H'+x2+'M'+x2+' '+(cy-5)+'V'+(cy+5)+'"/>');
+    g.push('<text class="gl" x="'+((x1+x2)/2)+'" y="'+(cy+16)+'">'+Gtxt+'</text>');
+  }
+  // bandejas
+  for(i=1;i<=22;i++){
+    var a=X(lf[i]), b=X(rt(i)), w=b-a, cx=Math.round((a+b)*5)/10;
+    var up=(i===11), ty=up?30:60, ay=up?42:72;
+    var cls='bar', ncls='num';
+    if(res){ cls+=o.eff[i-1]?' eff':' off'; if(!o.eff[i-1]) ncls+=' off'; }
+    else if(o.cur===i){ cls+=' cur'; ncls+=' cur'; }
+    else if(o.filled){ cls+=o.filled[i-1]?' done':' pend'; }
+    var hh=Math.max(2,Math.min(6,w/3));
+    g.push('<line class="ext" x1="'+a+'" y1="'+(ay-7)+'" x2="'+a+'" y2="'+(barY-2)+'"/><line class="ext" x1="'+b+'" y1="'+(ay-7)+'" x2="'+b+'" y2="'+(barY-2)+'"/>');
+    g.push('<g class="arr"><line x1="'+a+'" y1="'+ay+'" x2="'+b+'" y2="'+ay+'"/><polygon points="'+a+','+ay+' '+(a+hh)+','+(ay-hh*0.75)+' '+(a+hh)+','+(ay+hh*0.75)+'"/><polygon points="'+b+','+ay+' '+(b-hh)+','+(ay-hh*0.75)+' '+(b-hh)+','+(ay+hh*0.75)+'"/></g>');
+    g.push('<text class="lt" x="'+cx+'" y="'+ty+'">↔ '+fmt(lw[i],1,3)+' m</text>');
+    g.push('<rect class="'+cls+'" x="'+a+'" y="'+barY+'" width="'+Math.max(w,3)+'" height="'+barH+'" rx="3"/>');
+    if(res && !o.eff[i-1]){
+      g.push('<path class="strike" d="M'+(a-4)+' '+(barY-5)+'L'+(b+4)+' '+(barY+barH+5)+'M'+(a-4)+' '+(barY+barH+5)+'L'+(b+4)+' '+(barY-5)+'"/>');
+    }
+    g.push('<text class="'+ncls+'" x="'+cx+'" y="116">'+i+'</text>');
+    if(res) g.push('<text class="ms'+(o.eff[i-1]?'':' off')+'" x="'+cx+'" y="'+(i===12?190:172)+'">'+fmt(o.ms[i-1],3,4)+'</text>');
+  }
+  function br(x1,x2,y,label,c){
+    return '<g class="brk '+(c||'')+'"><path d="M'+x1+' '+(y-7)+'V'+y+'H'+x2+'V'+(y-7)+'"/><text x="'+((x1+x2)/2)+'" y="'+(y+19)+'">'+label+'</text></g>';
+  }
+  if(res){
+    var r=o.r;
+    var eA=X(lf[r.nE>0?11-r.nE:11]), eB=X(rt(r.nD>0?12+r.nD:12)), mid=X(rt(11));
+    g.push(br(eA,eB,252,'E = '+fmt(r.E,1,2)+' m (faixa efetiva)','e'));
+  }
+  var zy=res?290:172;
+  g.push(br(X(lf[1]),X(rt(10)),zy,'◀ ESQUERDA (1 a 10)'+(res?' · massa LE = '+fmt(o.r.mLE,3,4)+' kg':'')));
+  g.push(br(X(lf[11]),X(rt(12)),zy,'CENTRO'));
+  g.push(br(X(lf[13]),X(rt(22)),zy,'DIREITA (13 a 22)'+(res?' · massa LD = '+fmt(o.r.mLD,3,4)+' kg':'')+' ▶'));
+  g.push('<text class="trat" x="'+X(lf[12])+'" y="'+(zy+36)+'">↑ passagem do trator</text>');
+  // áreas de toque
+  for(i=1;i<=22;i++){
+    var ha=X(lf[i]);
+    g.push('<rect class="hit" data-i="'+i+'" x="'+(ha-6)+'" y="10" width="'+(Math.round(lw[i]*s)+12)+'" height="'+(H-20)+'"><title>Bandeja '+i+'</title></rect>');
+  }
+  var aria = res ? 'Resultado das 22 bandejas: efetivas e desconsideradas' : 'Posição das 22 bandejas';
+  return {html:'<svg class="tsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="'+aria+'">'+g.join('')+'</svg>',
+          trayCenter:function(k){ return M+(lf[k]+lw[k]/2)*s; }};
+}
+
+/* ---------- renderização ---------- */
+var lastPanelIdx=-2, geo1=null, syncing=false;
+
+function renderTabs(){
+  $$('.tabs button').forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-tab')===S.tab?'true':'false'); });
+  $$('.tab').forEach(function(t){ t.classList.toggle('on', t.id===S.tab); });
+}
+function renderWizard(){
+  $('#wizTitle').innerHTML='Etapa '+S.step+' de 7 — '+STEP_TITLES[S.step-1]+'<span>Calculadora de regulagem</span>';
+  var h='';
+  for(var i=1;i<=7;i++){
+    h+='<button class="dot'+(i<S.step?' done':'')+(i===S.step?' cur':'')+'" data-step="'+i+'" aria-label="Etapa '+i+': '+STEP_TITLES[i-1]+'"'+(i===S.step?' aria-current="step"':'')+'>'+i+'</button>';
+  }
+  $('#dots').innerHTML=h;
+  $$('.step').forEach(function(st){ st.classList.toggle('on', +st.getAttribute('data-step')===S.step); });
+  $('#bPrev').disabled = S.step===1;
+  $('#bNext').style.display = S.step===7 ? 'none' : '';
+}
+function renderTempos(){
+  var h='';
+  S.tempos.forEach(function(v,i){
+    h+='<div class="f"><label for="tp'+i+'">Tempo — medição '+(i+1)+' (s)</label><div class="row">'+
+       '<input type="text" id="tp'+i+'" data-ti="'+i+'" inputmode="decimal" autocomplete="off" enterkeyhint="next" value="'+esc(v)+'">'+
+       (S.tempos.length>1?'<button class="btn sm" data-rmt="'+i+'" aria-label="Remover medição '+(i+1)+'">Remover</button>':'')+
+       '</div><div class="err"></div></div>';
+  });
+  $('#tempos').innerHTML=h;
+  $('#addT').disabled = S.tempos.length>=3;
+  $('#addT').textContent = S.tempos.length>=3 ? 'Máximo de 3 medições' : '+ Adicionar repetição';
+}
+function kv(k,v,line){ return '<div class="kv"><span class="k">'+k+'</span><span class="v">'+v+'</span>'+(line?'<span class="calcline">'+line+'</span>':'')+'</div>'; }
+
+function renderVel(r){
+  var el=$('#velRes');
+  if(!r.velOk){ el.innerHTML='<p>Preencha a distância e o(s) tempo(s) para calcular V.</p>'; return; }
+  var tl = r.tempos.length>1 ? '('+r.tempos.map(function(t){return fmt(t,1,2);}).join(' + ')+') / '+r.tempos.length : '';
+  el.innerHTML = kv('Tempo médio', fmt(r.tm,1,2)+' s', tl) +
+    kv('V (m/s)', fmt(r.vms,2)+' m/s', fmt(r.dist,0,2)+' m / '+fmt(r.tm,1,2)+' s') +
+    '<div class="hero">V = '+fmt(r.vkmh,2)+' km/h<small>'+fmt(r.vms,2)+' m/s × 3,6</small></div>';
+}
+
+function zoneName(i){ return i<=10?'esquerda':(i<=12?'centro':'direita'); }
+
+function renderTrays(r){
+  var box1=$('#svg1box'), box2=$('#svg2box'), sec2=$('#svg2sec');
+  var panel=$('#mpanel'), histSec=$('#histSec'), res=$('#trayRes');
+  var big=[]; if(r.Lc>1.5) big.push('L central'); if(r.Ll>1.5) big.push('L lateral'); if(r.G>3) big.push('vão');
+  var lw=$('#lenWarn'); lw.hidden=!big.length;
+  if(big.length) lw.textContent='Valor alto em: '+big.join(', ')+'. Confira se está EM METROS (ex.: 50 cm = 0,5).';
+  if(!r.Lok){
+    box1.innerHTML='<div class="ph">Informe o L das centrais, o L das laterais e o vão (em metros) para gerar a ilustração das bandejas.</div>';
+    sec2.hidden=true; panel.hidden=true; histSec.hidden=true; res.innerHTML=''; lastPanelIdx=-2; geo1=null;
+    return;
+  }
+  var ci=curIdx();
+  var complete=r.allMass && S.editing===null;
+  // ilustração 1
+  if(!$('#wrap1')){ box1.innerHTML='<div class="svgwrap" id="wrap1"></div>'; bindSync(); }
+  var w1=$('#wrap1'); var sl=w1.scrollLeft;
+  var g1=svgTrays({Lc:r.Lc,Ll:r.Ll,G:r.G,mode:'lay',cur:complete?0:ci+1,filled:r.filled,width:w1.clientWidth-6});
+  w1.innerHTML=g1.html; w1.scrollLeft=sl; geo1=g1;
+  // ilustração 2
+  if(r.faixaOk){
+    sec2.hidden=false;
+    if(!$('#wrap2')){ box2.innerHTML='<div class="svgwrap" id="wrap2"></div>'; bindSync(); }
+    var w2=$('#wrap2');
+    w2.innerHTML=svgTrays({Lc:r.Lc,Ll:r.Ll,G:r.G,mode:'res',ms:r.ms,eff:r.eff,r:r,width:w1.clientWidth-6}).html;
+    w2.scrollLeft=w1.scrollLeft;
+  } else sec2.hidden=true;
+
+  // painel de entrada
+  if(ci>=0){
+    panel.hidden=false;
+    var n=ci+1, ed=S.editing!==null;
+    $('#mLabel').textContent=(ed?'Corrigir massa da bandeja ':'Massa da bandeja ')+n+' (kg)';
+    $('#mCnt').textContent='Bandeja '+n+' de 22 — '+zoneName(n)+(ed?' · correção':'');
+    $('#mCancelRow').hidden=!ed;
+    if(lastPanelIdx!==ci){
+      var inp=$('#massInput');
+      inp.value = ed ? S.massas[ci] : '';
+      showErr(inp,'');
+      panel.classList.remove('flash'); void panel.offsetWidth; panel.classList.add('flash');
+      lastPanelIdx=ci;
+      scrollToTray(n);
+    }
+  } else {
+    panel.hidden=true;
+    if(lastPanelIdx!==-1){ lastPanelIdx=-1; w1.scrollLeft=Math.max(0,(w1.scrollWidth-w1.clientWidth)/2); var w2c=$('#wrap2'); if(w2c) w2c.scrollLeft=w1.scrollLeft; }
+  }
+
+  // histórico
+  var anyFilled=r.filled.some(Boolean);
+  histSec.hidden=!anyFilled;
+  if(anyFilled){
+    var h='';
+    for(var i=0;i<22;i++){
+      var c='';
+      if(i===10||i===11) c+=' c';
+      if(!r.filled[i]) c+=' pend';
+      if(S.editing===i) c+=' ed';
+      if(r.faixaOk && r.filled[i]) c+= r.eff[i]?' eff':' off';
+      h+='<button class="'+c.trim()+'" data-ed="'+i+'"><b>'+(i+1)+'</b> → '+(r.filled[i]?fmt(r.ms[i],3,4)+' kg':'—')+'</button>';
+    }
+    $('#hist').innerHTML=h;
+  }
+
+  // resultados
+  if(!r.allMass){ res.innerHTML=''; return; }
+  if(!r.faixaOk){
+    res.innerHTML='<div class="st bad">As bandejas centrais (11 e 12) somam zero: não é possível calcular o X crítico. Confira as massas.</div>';
+    return;
+  }
+  var Lc=r.Lc, Ll=r.Ll, G=r.G, h2='';
+  h2+=kv('X médio', fmt(r.xm,3,4)+' kg', '(m11 + m12) / 2 = ('+fmt(r.ms[10],3,4)+' + '+fmt(r.ms[11],3,4)+') / 2');
+  h2+=kv('X crítico', fmt(r.xc,3,5)+' kg', 'X médio / 2');
+  h2+=kv('Limite usado', fmt(r.thr,r.thrDec,r.thrDec)+' kg', 'Efetiva = massa ≥ X crítico, ou com o mesmo 1º dígito significativo do X crítico (a partir de '+fmt(r.thr,r.thrDec,r.thrDec)+' kg)'+(r.byRule.length?' · Incluídas por essa regra: '+ranges(r.byRule):''));
+  h2+=kv('Efetivas à esquerda', ranges(r.effL)+' → nE = '+r.nE);
+  h2+=kv('Efetivas à direita', ranges(r.effR)+' → nD = '+r.nD);
+  h2+='<div class="hero">E = '+fmt(r.E,1,2)+' m<small>2 × L central + (nE + nD) × (vão + L lateral) = 2 × '+fmt(Lc,1,3)+' + '+(r.nE+r.nD)+' × ('+fmt(G,0,3)+' + '+fmt(Ll,1,3)+')</small></div>';
+  function soma(a,b){ var p=[]; for(var k=a;k<=b;k++) p.push(fmt(r.ms[k-1],3,4)); return p.join(' + '); }
+  h2+=kv('Massa no LE', fmt(r.mLE,3,4)+' kg', 'Todas as bandejas da esquerda (1 a 10), sem as centrais: '+soma(1,10));
+  h2+=kv('Massa no LD', fmt(r.mLD,3,4)+' kg', 'Todas as bandejas da direita (13 a 22), sem as centrais: '+soma(13,22));
+  h2+=kv('CS = massa LD / massa LE', r.cs===null?'não calculável':fmt(r.cs,2), (r.cs===null?'':fmt(r.mLD,3,4)+' / '+fmt(r.mLE,3,4)+' · ')+'Ideal: entre 0,9 e 1,1');
+  h2+='<div class="st '+r.csSt+'">'+r.csTxt+'</div>';
+  if(r.gapL||r.gapR) h2+='<div class="note">Atenção: há bandeja abaixo do X crítico entre bandejas efetivas ('+(r.gapL&&r.gapR?'nos dois lados':(r.gapL?'lado esquerdo':'lado direito'))+'). O cálculo conta apenas as bandejas efetivas (nE e nD). Confira a pesagem, a ordem das bandejas e o vento.</div>';
+  if(r.centerLow) h2+='<div class="note">Atenção: uma das bandejas centrais ficou abaixo do X crítico. Confira as massas das bandejas 11 e 12.</div>';
+  res.innerHTML=h2;
+}
+function scrollToTray(n){
+  var w=$('#wrap1'); if(!w||!geo1) return;
+  var target=geo1.trayCenter(n)-w.clientWidth/2;
+  w.scrollLeft=Math.max(0,target);
+  var w2=$('#wrap2'); if(w2) w2.scrollLeft=w.scrollLeft;
+}
+function bindSync(){
+  ['#wrap1','#wrap2'].forEach(function(id){
+    var el=$(id); if(!el||el._sync) return; el._sync=true;
+    el.addEventListener('scroll',function(){
+      if(syncing) return; syncing=true;
+      var other=$(id==='#wrap1'?'#wrap2':'#wrap1');
+      if(other) other.scrollLeft=el.scrollLeft;
+      requestAnimationFrame(function(){syncing=false;});
+    },{passive:true});
+  });
+}
+
+function renderDose(r){
+  $$('[data-unid]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-unid')===S.unid?'true':'false'); });
+  var el=$('#doseRes');
+  if(!r.Aok){ el.innerHTML='<p>Informe a dose A recomendada.</p>'; return; }
+  el.innerHTML = S.unid==='t'
+    ? '<div class="hero">A = '+fmt(r.Akg,0,3)+' kg/ha<small>'+fmt(r.Ain,0,3)+' t/ha × 1000</small></div>'
+    : '<div class="hero">A = '+fmt(r.Akg,0,3)+' kg/ha</div>';
+}
+function missing(r){
+  var m=[]; if(!r.velOk) m.push('2 (velocidade)'); if(!r.faixaOk) m.push('3 (bandejas)'); if(!r.Aok) m.push('4 (dose)'); return m;
+}
+function renderQ(r){
+  var el=$('#qRes');
+  if(r.Q===undefined){ el.innerHTML='<div class="st na">Complete a(s) etapa(s) '+missing(r).join(', ')+' para calcular Q.</div>'; return; }
+  el.innerHTML='<div class="hero">Q = '+fmt(r.Q,1,2)+' kg/min<small>o quanto DEVE cair em 1 minuto</small></div>'+
+    kv('E — faixa efetiva', fmt(r.E,1,2)+' m')+
+    kv('V — velocidade', fmt(r.vkmh,2)+' km/h')+
+    kv('A — dose', fmt(r.Akg,0,3)+' kg/ha')+
+    '<p class="calcline" style="margin-top:8px">Q = '+fmt(r.E,1,2)+' × '+fmt(r.vkmh,2)+' × '+fmt(r.Akg,0,3)+' / 600 = <b>'+fmt(r.Q,1,2)+' kg/min</b></p>';
+}
+function stLabel(a){
+  if(a.st==='ok') return 'REGULADO ✅';
+  if(a.st==='acima') return 'Caiu ACIMA do esperado — FECHE um pouco a comporta';
+  return 'Caiu ABAIXO do esperado — ABRA um pouco a comporta';
+}
+function sameQ(a,r){ return r.Q!==undefined && Math.abs(a.q-r.Q)<=1e-9*Math.max(1,r.Q); }
+function renderColeta(r){
+  $('#qMini').innerHTML = r.Q===undefined ? 'Calcule Q primeiro (etapas '+missing(r).join(', ')+').' : 'Vazão necessária: <b>Q = '+fmt(r.Q,1,2)+' kg/min</b>';
+  $('#regT').disabled = r.Q===undefined;
+  var m=$('#metaRes');
+  if(r.meta===undefined){ m.innerHTML=''; }
+  else m.innerHTML='<div class="hero">Meta = '+fmt(r.meta,1,3)+' kg<small>em '+fmt(r.t,0,2)+' s · Q × t / 60 = '+fmt(r.Q,1,2)+' × '+fmt(r.t,0,2)+' / 60</small></div>';
+  var list=$('#tentList'), sec=$('#tentSec');
+  sec.hidden=!S.tent.length;
+  var anyOld=false;
+  list.innerHTML=S.tent.map(function(a){
+    var old=!sameQ(a,r); if(old) anyOld=true;
+    return '<div class="tent '+(a.st==='ok'?'ok':'bad')+'"><div class="t1">Tentativa '+a.n+(old?' *':'')+' — '+stLabel(a)+'</div>'+
+      '<div class="t2">'+(a.reg?'<b>Regulagem da comporta: '+esc(a.reg)+'</b><br>':'')+'Tempo '+fmt(a.t,0,2)+' s · Meta '+fmt(a.meta,1,3)+' kg · Coletado '+fmt(a.col,1,3)+' kg · Erro '+fmtS(a.err,1)+'% (tol. ±'+fmt(a.tol,0,2)+'%)</div></div>';
+  }).join('') + (anyOld?'<p class="note">* Tentativa feita com outro valor de Q (algum dado foi alterado depois). Refaça a coleta.</p>':'');
+}
+function approved(r){
+  for(var i=S.tent.length-1;i>=0;i--){ var a=S.tent[i]; if(a.st==='ok' && sameQ(a,r)) return a; }
+  return null;
+}
+function renderSummary(r){
+  var h='<h2 style="margin-top:12px">Resumo da regulagem</h2><p class="small">'+esc(new Date().toLocaleString('pt-BR'))+'</p>';
+  h+='<h3>Condições da regulagem</h3>';
+  for(var k in COND_LABELS){ var v=(S.cond[k]||'').trim(); h+=kv(COND_LABELS[k], v?esc(v):'—'); }
+  h+='<h3>Velocidade</h3>';
+  h+= r.velOk ? kv('V', fmt(r.vkmh,2)+' km/h ('+fmt(r.vms,2)+' m/s)', fmt(r.dist,0,2)+' m em '+fmt(r.tm,1,2)+' s (média de '+r.tempos.length+' medição'+(r.tempos.length>1?'ões':'')+')') : kv('V','não calculada');
+  h+='<h3>Faixa efetiva e simetria</h3>';
+  h+=kv('L central (11 e 12)', r.Lc>0?fmt(r.Lc,1,3)+' m':'—');
+  h+=kv('L lateral (1–10 e 13–22)', r.Ll>0?fmt(r.Ll,1,3)+' m':'—');
+  h+=kv('Vão entre bandejas', r.G>0?fmt(r.G,0,3)+' m':'—');
+  if(r.faixaOk){
+    h+=kv('X médio / X crítico', fmt(r.xm,3,4)+' / '+fmt(r.xc,3,5)+' kg');
+    h+=kv('Limite usado (1º dígito)', fmt(r.thr,r.thrDec,r.thrDec)+' kg'+(r.byRule.length?' <span class="small">(incluídas pela regra: '+ranges(r.byRule)+')</span>':''));
+    h+=kv('nE (esquerda)', r.nE+' <span class="small">('+ranges(r.effL)+')</span>');
+    h+=kv('nD (direita)', r.nD+' <span class="small">('+ranges(r.effR)+')</span>');
+    h+=kv('E', fmt(r.E,1,2)+' m');
+    h+=kv('Massa no LE (sem centrais)', fmt(r.mLE,3,4)+' kg');
+    h+=kv('Massa no LD (sem centrais)', fmt(r.mLD,3,4)+' kg');
+    h+=kv('CS = massa LD / massa LE', r.cs===null?'não calculável':fmt(r.cs,2));
+    h+='<div class="st '+r.csSt+'">'+r.csTxt+'</div>';
+    h+='<div class="svgwrap">'+svgTrays({Lc:r.Lc,Ll:r.Ll,G:r.G,mode:'res',ms:r.ms,eff:r.eff,r:r,width:0}).html+'</div>';
+  } else h+=kv('Faixa efetiva','não calculada');
+  h+='<h3>Dose e vazão</h3>';
+  h+=kv('A', r.Aok?fmt(r.Akg,0,3)+' kg/ha'+(S.unid==='t'?' <span class="small">('+fmt(r.Ain,0,3)+' t/ha)</span>':''):'—');
+  h+=kv('Q', r.Q!==undefined?fmt(r.Q,1,2)+' kg/min':'—');
+  h+='<h3>Coleta estática</h3>';
+  var a=approved(r);
+  if(a) h+='<div class="st ok">Tentativa aprovada nº '+a.n+' — REGULADO ✅'+(a.reg?'<br>Regulagem da comporta: '+esc(a.reg):'')+'<br><span class="small">Tempo '+fmt(a.t,0,2)+' s · Meta '+fmt(a.meta,1,3)+' kg · Coletado '+fmt(a.col,1,3)+' kg · Erro '+fmtS(a.err,1)+'% (tol. ±'+fmt(a.tol,0,2)+'%)</span></div>';
+  else h+='<div class="st bad">Nenhuma tentativa aprovada'+(S.tent.length?' (de '+S.tent.length+' registrada'+(S.tent.length>1?'s':'')+')':'')+'.</div>';
+  h+='<div class="fixed-warn">⚠️ Regulagem válida somente para os parâmetros utilizados durante a regulagem.</div>';
+  $('#sum').innerHTML=h;
+}
+
+function live(){
+  var r=calc();
+  renderVel(r); renderTrays(r); renderDose(r); renderQ(r); renderColeta(r);
+  if(S.step===7) renderSummary(r);
+  return r;
+}
+function renderAll(){
+  renderTabs(); renderWizard(); live();
+}
+
+/* ---------- navegação ---------- */
+function stepErrors(n){
+  var e=[], r=calc(), m;
+  if(n===2){
+    m=checkRule('dist',S.dist); if(m) e.push({el:$('#dist'),msg:m});
+    S.tempos.forEach(function(v,i){ var mm=checkRule('tempo',v); if(mm) e.push({el:$('#tp'+i),msg:mm+(S.tempos.length>1?' (preencha ou remova a medição '+(i+1)+')':'')}); });
+  } else if(n===3){
+    ['Lc','Ll','G'].forEach(function(k){ var mm=checkRule(k,S[k]); if(mm) e.push({el:$('#'+k),msg:mm}); });
+    if(!e.length){
+      var miss=[]; for(var i=0;i<22;i++) if(!r.filled[i]) miss.push(i+1);
+      if(miss.length) e.push({msg:'Faltam as massas das bandejas: '+ranges(miss)+'.'});
+      else if(!r.faixaOk) e.push({msg:'As bandejas centrais (11 e 12) somam zero: confira as massas.'});
+      if(S.editing!==null) e.push({msg:'Conclua ou cancele a correção da bandeja '+(S.editing+1)+'.'});
+    }
+  } else if(n===4){
+    m=checkRule('A',S.A); if(m) e.push({el:$('#A'),msg:m});
+  }
+  return e;
+}
+function showStepErrors(n,e){
+  var sum=$('#es'+n);
+  e.forEach(function(x){ if(x.el) showErr(x.el,x.msg); });
+  if(sum) sum.innerHTML = e.length ? 'Corrija antes de avançar:<ul>'+e.map(function(x){return '<li>'+esc(x.msg)+'</li>';}).join('')+'</ul>' : '';
+  if(e.length && sum) sum.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function goTo(k){
+  if(k<1||k>7) return;
+  if(k>S.step){
+    for(var n=S.step;n<k;n++){
+      var e=stepErrors(n);
+      if(e.length){ S.step=n; save(); renderAll(); showStepErrors(n,e); return; }
+      var sum=$('#es'+n); if(sum) sum.innerHTML='';
+    }
+  }
+  S.step=k; save(); renderAll();
+  var top=$('#t4'); window.scrollTo({top:top.getBoundingClientRect().top+window.pageYOffset-70,behavior:'auto'});
+}
+function setTab(t){ S.tab=t; save(); renderTabs(); live(); window.scrollTo(0,0); }
+
+/* ---------- ações ---------- */
+function confirmMass(){
+  var inp=$('#massInput'), i=curIdx(); if(i<0) return;
+  var m=checkRule('massa',inp.value);
+  if(m){ showErr(inp,m); inp.focus(); return; }
+  showErr(inp,'');
+  S.massas[i]=inp.value.trim();
+  S.editing=null; save();
+  lastPanelIdx=-2;
+  var r=live();
+  var es=$('#es3'); if(es) es.innerHTML='';
+  if(curIdx()>=0){ inp.focus(); }
+  else { inp.blur(); var s2=$('#svg2sec'); if(s2 && !s2.hidden) s2.scrollIntoView({behavior:'smooth',block:'start'}); }
+  return r;
+}
+function editMass(i){
+  if(!calc().Lok) return;
+  S.editing=i; save(); lastPanelIdx=-2; live();
+  var inp=$('#massInput'); $('#mpanel').scrollIntoView({behavior:'smooth',block:'center'}); inp.focus(); try{inp.select();}catch(e){}
+}
+function registerAttempt(){
+  var r=calc(), errs=0;
+  ['tcol','tol','col'].forEach(function(id){ var el=$('#'+id), m=checkRule(ruleOf(el),el.value); showErr(el,m); if(m) errs++; });
+  var es=$('#es6');
+  if(r.Q===undefined){ es.innerHTML='Calcule Q primeiro (etapas '+missing(r).join(', ')+').'; return; }
+  if(errs){ es.innerHTML='Corrija os campos destacados.'; return; }
+  es.innerHTML='';
+  var col=num(S.col), meta=r.meta, err=(col-meta)/meta*100, tol=r.tol;
+  var st = Math.abs(err)<=tol+1e-9 ? 'ok' : (err>0?'acima':'abaixo');
+  var a={n:S.tent.length+1,t:r.t,meta:meta,col:col,err:err,st:st,q:r.Q,tol:tol,reg:String(S.reg||'').trim()};
+  S.tent.push(a); save();
+  $('#lastT').innerHTML='<div class="st '+(st==='ok'?'ok':'bad')+'" style="font-size:22px">Tentativa '+a.n+(a.reg?' (regulagem '+esc(a.reg)+')':'')+': erro '+fmtS(err,1)+'%<br>'+stLabel(a)+'</div>';
+  live();
+  $('#lastT').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('input',function(ev){
+  var el=ev.target;
+  if(el.hasAttribute('data-k')){ setK(el.getAttribute('data-k'),el.value); save(); }
+  else if(el.hasAttribute('data-ti')){ S.tempos[+el.getAttribute('data-ti')]=el.value; save(); }
+  else if(el.id!=='massInput') return;
+  var rn=ruleOf(el);
+  if(rn && el.classList.contains('bad') && !checkRule(rn,el.value)) showErr(el,'');
+  if(el.id!=='massInput') live();
+});
+document.addEventListener('focusout',function(ev){
+  var el=ev.target; if(el.tagName!=='INPUT') return;
+  var rn=ruleOf(el); if(!rn || el.id==='massInput') return;
+  if(String(el.value).trim()) showErr(el,checkRule(rn,el.value));
+  setTimeout(function(){ var a=document.activeElement; if(!a||a.tagName!=='INPUT') document.body.classList.remove('kbd'); },50);
+});
+document.addEventListener('focusin',function(ev){
+  if(ev.target.tagName==='INPUT' && window.matchMedia('(max-width: 900px)').matches) document.body.classList.add('kbd');
+});
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Enter') return;
+  var el=ev.target; if(el.tagName!=='INPUT') return;
+  ev.preventDefault();
+  if(el.id==='massInput'){ confirmMass(); return; }
+  if(el.id==='col'){ registerAttempt(); return; }
+  var step=el.closest('.step'); if(!step) return;
+  var ins=$$('input',step), i=ins.indexOf(el);
+  if(i>=0 && i<ins.length-1) ins[i+1].focus(); else el.blur();
+});
+document.addEventListener('click',function(ev){
+  var t=ev.target;
+  var b=t.closest('[data-tab]'); if(b){ setTab(b.getAttribute('data-tab')); return; }
+  b=t.closest('[data-go]'); if(b){ goTo(S.step+(b.getAttribute('data-go')==='next'?1:-1)); return; }
+  b=t.closest('.dot[data-step]'); if(b){ goTo(+b.getAttribute('data-step')); return; }
+  if(t.closest('#addT')){ if(S.tempos.length<3){ S.tempos.push(''); save(); renderTempos(); live(); $('#tp'+(S.tempos.length-1)).focus(); } return; }
+  b=t.closest('[data-rmt]'); if(b){ S.tempos.splice(+b.getAttribute('data-rmt'),1); if(!S.tempos.length) S.tempos=['']; save(); renderTempos(); live(); return; }
+  if(t.closest('#mOk')){ confirmMass(); return; }
+  if(t.closest('#mCancel')){ S.editing=null; save(); lastPanelIdx=-2; live(); return; }
+  b=t.closest('[data-ed]'); if(b){ editMass(+b.getAttribute('data-ed')); return; }
+  var hit=t.closest && t.closest('.hit'); if(hit){ editMass(+hit.getAttribute('data-i')-1); return; }
+  if(t.closest('#clrM')){ if(window.confirm('Apagar as massas das 22 bandejas?')){ S.massas=emptyMasses(); S.editing=null; save(); lastPanelIdx=-2; live(); } return; }
+  b=t.closest('[data-unid]'); if(b){ S.unid=b.getAttribute('data-unid'); save(); live(); return; }
+  if(t.closest('#regT')){ registerAttempt(); return; }
+  if(t.closest('#clrT')){ if(window.confirm('Apagar todas as tentativas registradas?')){ S.tent=[]; save(); $('#lastT').innerHTML=''; live(); } return; }
+  if(t.closest('#printBtn')){ renderSummary(calc()); window.print(); return; }
+  if(t.closest('#resetBtn')){ if(window.confirm('Apagar todos os dados e começar uma nova regulagem?')){ var tab=S.tab; S=defState(); S.tab=tab; S.step=1; save(); init(); } return; }
+});
+window.addEventListener('beforeprint',function(){ renderSummary(calc()); });
+var rt=null;
+window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(function(){ live(); },150); });
+
+function init(){
+  $$('[data-k]').forEach(function(el){ el.value=getK(el.getAttribute('data-k'))||''; showErr(el,''); });
+  $$('.errsum').forEach(function(e){ e.innerHTML=''; });
+  $('#lastT').innerHTML='';
+  lastPanelIdx=-2;
+  renderTempos(); renderAll();
+}
+init();
+
+/* ganchos para testes (sem efeito no uso normal) */
+window.__reg={calc:calc,fmt:fmt,num:num,state:function(){return S;}};
+})();
+</script>
+</body>
+</html>
